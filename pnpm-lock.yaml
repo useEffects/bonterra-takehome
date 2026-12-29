@@ -36,6 +36,15 @@ importers:
         specifier: 8.48.1
         version: 8.48.1(eslint@9.39.2)(typescript@5.9.3)
 
+  packages/core:
+    devDependencies:
+      '@types/node':
+        specifier: 22.18.0
+        version: 22.18.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
 packages:
 
   '@eslint-community/eslint-utils@4.10.1':
