@@ -4,15 +4,15 @@ import {
   InsufficientFundingError,
   RequestConflictError,
   RequestValidationError,
-} from './errors.ts';
-import type { AssistanceRequest, RequestFund } from './model.ts';
+} from '../contracts/errors/index.ts';
+import type { AssistanceRequest, RequestFund } from '../contracts/model/index.ts';
 import {
   availableFunding,
   payFunding,
   reserveFunding,
   transitionRequest,
   validateDraft,
-} from './rules.ts';
+} from './index.ts';
 
 const fund: RequestFund = {
   id: 'fund',

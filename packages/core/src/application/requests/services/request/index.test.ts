@@ -10,11 +10,14 @@ import {
   RequestForbiddenError,
   RequestNotFoundError,
   RequestValidationError,
-} from '../../domain/requests/errors.ts';
-import type { RequestActor, RequestDraft } from '../../domain/requests/model.ts';
-import { availableFunding } from '../../domain/requests/rules.ts';
-import { SqliteRequestRuntime } from '../runtime/sqlite-request-runtime.ts';
-import { RequestService } from './request-service.ts';
+} from '../../../../domain/requests/contracts/errors/index.ts';
+import type {
+  RequestActor,
+  RequestDraft,
+} from '../../../../domain/requests/contracts/model/index.ts';
+import { availableFunding } from '../../../../domain/requests/rules/index.ts';
+import { SqliteRequestRuntime } from '../../../runtime/persistence/sqlite/index.ts';
+import { RequestService } from './index.ts';
 
 const caseWorker: RequestActor = { id: 'case', nonprofitId: 'bridge', role: 'case_worker' };
 const manager: RequestActor = { id: 'manager', nonprofitId: 'bridge', role: 'program_manager' };
@@ -154,8 +157,8 @@ function fund(runtime: SqliteRequestRuntime) {
 }
 
 function approveInProcess(path: string, id: string): Promise<string> {
-  const runtimeUrl = new URL('../runtime/sqlite-request-runtime.ts', import.meta.url).href;
-  const serviceUrl = new URL('./request-service.ts', import.meta.url).href;
+  const runtimeUrl = new URL('../../../runtime/persistence/sqlite/index.ts', import.meta.url).href;
+  const serviceUrl = new URL('./index.ts', import.meta.url).href;
   const script = `
     const { SqliteRequestRuntime } = await import(process.argv[1]);
     const { RequestService } = await import(process.argv[2]);

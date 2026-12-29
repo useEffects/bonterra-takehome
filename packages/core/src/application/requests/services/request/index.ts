@@ -1,16 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { RequestNotFoundError } from '../../domain/requests/errors.ts';
+import { RequestNotFoundError } from '../../../../domain/requests/contracts/errors/index.ts';
 import type {
   AssistanceRequest,
   RequestActor,
   RequestDraft,
   RequestFund,
-} from '../../domain/requests/model.ts';
+} from '../../../../domain/requests/contracts/model/index.ts';
 import type {
   RequestApplication,
   RequestStore,
   RequestUnitOfWork,
-} from '../../domain/requests/ports.ts';
+} from '../../../../domain/requests/contracts/ports/index.ts';
 import {
   payFunding,
   requireRole,
@@ -18,7 +18,7 @@ import {
   transitionRequest,
   validateDraft,
   validateRequestId,
-} from '../../domain/requests/rules.ts';
+} from '../../../../domain/requests/rules/index.ts';
 
 export class RequestService implements RequestApplication {
   private readonly unitOfWork: RequestUnitOfWork;

@@ -17,6 +17,10 @@
   independently testable.
 - Use a single global layer for error management. Do not create separate local error-handling layers.
 - Throw errors where they occur; catch and translate them only in the global error layer.
+- Keep paired implementation and tests in a folder as `folder/index.ts` and `folder/index.test.ts`;
+  do not place them side by side as `foo.ts` and `foo.test.ts`.
+- Group related modules in nested folders instead of flat sibling sprawl; for example, keep stdio,
+  SSE, and HTTP under `infra/transports`.
 
 Keep the documentation high level. Do not add application implementation details until requested.
 The initial specification is for user review before application implementation starts.

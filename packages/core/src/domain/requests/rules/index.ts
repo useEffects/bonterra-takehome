@@ -3,8 +3,13 @@ import {
   RequestConflictError,
   RequestForbiddenError,
   RequestValidationError,
-} from './errors.ts';
-import type { AssistanceRequest, RequestActor, RequestDraft, RequestFund } from './model.ts';
+} from '../contracts/errors/index.ts';
+import type {
+  AssistanceRequest,
+  RequestActor,
+  RequestDraft,
+  RequestFund,
+} from '../contracts/model/index.ts';
 
 export function requireRole(actor: RequestActor, roles: RequestActor['role'][]): void {
   if (!roles.includes(actor.role)) throw new RequestForbiddenError();

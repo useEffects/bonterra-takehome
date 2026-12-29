@@ -1,4 +1,4 @@
-import { CoreError } from '../../errors/core-error.ts';
+import { CoreError } from '../../../../errors/core-error/index.ts';
 
 export class RequestValidationError extends CoreError {
   constructor(message: string) {

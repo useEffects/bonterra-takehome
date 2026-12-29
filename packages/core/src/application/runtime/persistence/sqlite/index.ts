@@ -1,8 +1,15 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync, type SQLOutputValue } from 'node:sqlite';
-import type { AssistanceRequest, RequestFund, RequestStatus } from '../../domain/requests/model.ts';
-import type { RequestStore, RequestUnitOfWork } from '../../domain/requests/ports.ts';
+import type {
+  AssistanceRequest,
+  RequestFund,
+  RequestStatus,
+} from '../../../../domain/requests/contracts/model/index.ts';
+import type {
+  RequestStore,
+  RequestUnitOfWork,
+} from '../../../../domain/requests/contracts/ports/index.ts';
 
 const fixtures = [
   { nonprofit: 'bridge', participant: 'bridge-p1', fund: 'bridge-general', allocation: 1_000_000 },

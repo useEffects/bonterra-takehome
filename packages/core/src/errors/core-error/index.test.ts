@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CoreError } from '../index.ts';
+import { CoreError } from '../../index.ts';
 
 class ExampleError extends CoreError {}
 

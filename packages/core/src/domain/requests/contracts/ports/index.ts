@@ -1,4 +1,4 @@
-import type { AssistanceRequest, RequestActor, RequestDraft, RequestFund } from './model.ts';
+import type { AssistanceRequest, RequestActor, RequestDraft, RequestFund } from '../model/index.ts';
 
 export interface RequestApplication {
   create(actor: RequestActor, draft: RequestDraft): Promise<AssistanceRequest>;
