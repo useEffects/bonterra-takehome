@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { RequestNotFoundError } from '../../../../domain/requests/contracts/errors/index.ts';
 import type {
   AssistanceRequest,
+  PaymentRecord,
   RequestActor,
   RequestDraft,
   RequestFund,
@@ -95,6 +96,17 @@ export class RequestService implements RequestApplication {
         store.saveFund(updatedFund);
       }
       store.updateRequest(updated);
+      if (action === 'pay') {
+        const payment: PaymentRecord = {
+          id: randomUUID(),
+          requestId: request.id,
+          nonprofitId: request.nonprofitId,
+          fundId: request.fundId,
+          amountCents: request.amountCents,
+          recordedAt: new Date().toISOString(),
+        };
+        store.recordPayment(payment);
+      }
       return updated;
     });
   }

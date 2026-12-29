@@ -45,10 +45,19 @@ test('request lifecycle reserves once, rejects without effects, and persists acr
   assert.equal(availableFunding(await fund(runtime)), 970_000);
   await assert.rejects(service.approve(manager, pending.id), RequestConflictError);
   assert.equal((await service.pay(finance, pending.id)).status, 'Paid');
+  const payment = await runtime.run((store) => store.findPayment('bridge', pending.id));
+  assert.ok(payment);
+  assert.equal(payment.amountCents, 30_000);
+  assert.equal(payment.fundId, 'bridge-general');
+  assert.ok(!Number.isNaN(Date.parse(payment.recordedAt)));
   assert.equal((await fund(runtime)).paidCents, 30_000);
   assert.equal((await fund(runtime)).committedCents, 0);
   assert.equal(availableFunding(await fund(runtime)), 970_000);
   await assert.rejects(service.pay(finance, pending.id), RequestConflictError);
+  assert.equal(
+    (await runtime.run((store) => store.findPayment('bridge', pending.id)))?.id,
+    payment.id,
+  );
   runtime.close();
 
   const reopened = new SqliteRequestRuntime(path);

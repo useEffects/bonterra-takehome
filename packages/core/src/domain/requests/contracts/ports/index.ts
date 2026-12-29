@@ -1,4 +1,10 @@
-import type { AssistanceRequest, RequestActor, RequestDraft, RequestFund } from '../model/index.ts';
+import type {
+  AssistanceRequest,
+  PaymentRecord,
+  RequestActor,
+  RequestDraft,
+  RequestFund,
+} from '../model/index.ts';
 
 export interface RequestApplication {
   create(actor: RequestActor, draft: RequestDraft): Promise<AssistanceRequest>;
@@ -17,6 +23,8 @@ export interface RequestStore {
   hasParticipant(nonprofitId: string, id: string): boolean;
   findFund(nonprofitId: string, id: string): RequestFund | undefined;
   saveFund(fund: RequestFund): void;
+  recordPayment(payment: PaymentRecord): void;
+  findPayment(nonprofitId: string, requestId: string): PaymentRecord | undefined;
 }
 
 export interface RequestUnitOfWork {

@@ -28,3 +28,12 @@ export interface RequestFund {
   committedCents: number;
   paidCents: number;
 }
+
+export interface PaymentRecord {
+  id: string;
+  requestId: string;
+  nonprofitId: string;
+  fundId: string;
+  amountCents: number;
+  recordedAt: string;
+}

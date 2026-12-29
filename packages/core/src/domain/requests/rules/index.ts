@@ -10,9 +10,13 @@ import type {
   RequestDraft,
   RequestFund,
 } from '../contracts/model/index.ts';
+import { availableFunding } from '../../funding/rules/index.ts';
+import { hasRole } from '../../shared/access/index.ts';
+
+export { availableFunding } from '../../funding/rules/index.ts';
 
 export function requireRole(actor: RequestActor, roles: RequestActor['role'][]): void {
-  if (!roles.includes(actor.role)) throw new RequestForbiddenError();
+  if (!hasRole(actor, roles)) throw new RequestForbiddenError();
 }
 
 export function validateDraft(draft: RequestDraft): void {
@@ -26,10 +30,6 @@ export function validateDraft(draft: RequestDraft): void {
 
 export function validateRequestId(id: string): void {
   if (!id.trim()) throw new RequestValidationError('Request ID is required.');
-}
-
-export function availableFunding(fund: RequestFund): number {
-  return fund.allocationCents - fund.committedCents - fund.paidCents;
 }
 
 export function reserveFunding(fund: RequestFund, amountCents: number): RequestFund {
