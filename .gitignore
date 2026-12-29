@@ -3,6 +3,7 @@ dist/
 coverage/
 .turbo/
 .direnv/
+.bonterra/
 .env
 .env.*
 !.env.example

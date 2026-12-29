@@ -1,6 +1,6 @@
 # Initial specification
 
-Status: Draft for review; application implementation has not started.
+Status: Draft; the requests domain and its MCP adapter are implemented. Remaining domains are pending.
 
 ## Goals, users, and scope
 

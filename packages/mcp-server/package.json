@@ -1,0 +1,34 @@
+{
+  "name": "@bonterra/mcp-server",
+  "version": "0.0.0",
+  "type": "module",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts"
+    }
+  },
+  "files": [
+    "dist/types/index.d.ts"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "node src/index.ts",
+    "lint": "eslint src",
+    "prepack": "tsc -p tsconfig.types.json",
+    "seed": "node dist/seed.js",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@bonterra/core": "workspace:*",
+    "@langchain/core": "1.5.7",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@types/node": "22.18.0",
+    "typescript": "5.9.3",
+    "zod": "4.6.7"
+  }
+}

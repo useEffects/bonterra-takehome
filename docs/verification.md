@@ -1,6 +1,7 @@
 # Verification and submission evidence
 
-Status: Plan only; application tests and the MCP demonstration have not been run or written.
+Status: Request-domain tests and MCP stdio tests are implemented. The standalone client demonstration
+and remaining domain verification are pending.
 
 ## Acceptance examples
 
@@ -31,4 +32,5 @@ Status: Plan only; application tests and the MCP demonstration have not been run
   independent evidence; include real corrections if any occurred. Do not invent an AI mistake.
 
 The Nix/monorepo scaffold has passed flake checks on all declared platforms, lint, formatting, and
-typechecking. These are tooling checks only, not evidence of application behavior.
+typechecking. Request tests now additionally verify state, balances, roles, persistence, and a
+cross-process approval race; MCP tests use a LangChain mock LLM through stdio.

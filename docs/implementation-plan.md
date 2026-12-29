@@ -11,7 +11,8 @@ Status: Draft for review. This is a sequence of work, not application implementa
 | 5     | Verify concurrency, retries, and end-to-end workflows; depends on phase 4. | Approval races and duplicate operations are verified; a client demonstrates the full lifecycle. |
 | 6     | Assemble submission evidence; depends on phase 5.                          | Record actual checks, limitations, AI workflow examples, and actual time spent.                 |
 
-Phase 2 is complete. No application implementation has started; phase 1 is awaiting user review.
+Phase 2 is complete. The requests domain and MCP adapter are implemented; remaining domains and
+the standalone client demonstration are pending.
 The exercise has a three-hour active-work limit, including planning, AI interaction, implementation,
 and verification. Do not extend it for extra features; record remaining limitations and priorities.
 
