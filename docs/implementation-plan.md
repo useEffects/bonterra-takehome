@@ -13,6 +13,10 @@ Status: Draft for review. This is a sequence of work, not application implementa
 
 Phase 2 is complete. The requests domain and MCP adapter are implemented; remaining domains and
 the standalone client demonstration are pending.
+The MCP package is a thin NestJS adapter: transport infrastructure plus tool controllers and
+services; business domains stay in core.
+Group related modules by responsibility: transports, commands/queries, core contracts, services,
+and persistence are nested rather than kept as flat siblings.
 The exercise has a three-hour active-work limit, including planning, AI interaction, implementation,
 and verification. Do not extend it for extra features; record remaining limitations and priorities.
 

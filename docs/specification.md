@@ -1,6 +1,7 @@
 # Initial specification
 
 Status: Draft; the requests domain and its MCP adapter are implemented. Remaining domains are pending.
+Revision: the user selected a constant synthetic user instead of authentication for this exercise.
 
 ## Goals, users, and scope
 
@@ -15,7 +16,7 @@ Staff must be able to discover and use capabilities through MCP-compatible clien
 | R3  | Finance staff record simulated full payments for approved requests.                             |
 | R4  | All three roles can read their nonprofit's records and funding summaries.                       |
 | R5  | Keep exact USD funding balances, prevent overspending and duplicate financial effects.          |
-| R6  | Enforce trusted caller identity, role permissions, and nonprofit boundaries.                    |
+| R6  | Use constant fixture user context; preserve role permissions and nonprofit boundaries.          |
 | R7  | Provide persistent local storage, synthetic data for two nonprofits, and separate setup/reset.  |
 | R8  | Provide discoverable MCP tools, local stdio, structured results, and separate application logs. |
 | R9  | Verify the behavior, including MCP end-to-end, and provide a reproducible client demonstration. |
@@ -53,14 +54,15 @@ Read access is restricted to the caller's nonprofit. R4-R7
 MCP must expose discoverable capabilities for participant lookup, fund lookup, request creation,
 approval/rejection, simulated payment, request retrieval, and funding summaries. Inputs must be
 validated; outputs must be structured and defined. Errors must be distinguishable as validation,
-authentication, authorization, not-found, state conflict, insufficient funding, or internal errors.
+authorization, not-found, state conflict, insufficient funding, or internal errors.
 MCP protocol output must stay separate from application logs. The local transports are stdio,
 Streamable HTTP, and legacy SSE; HTTP-style status codes accompany tool errors. R6-R8
 
-Trusted fixture identities are selected through a launcher or environment configuration and resolved
-server-side to a staff role and nonprofit. Missing or unknown identities are rejected. All roles can
-read, case workers alone create, program managers alone approve/reject, and finance staff alone
-record payments. Tool arguments, prompts, and stored text never grant permissions. R6
+No authentication is implemented. A constant synthetic case worker is used by default; known fixture
+selectors may be configured for role-specific tests. Missing or unknown selectors use the constant
+user. All roles can read, case workers alone create, program managers alone approve/reject, and
+finance staff alone record payments. Tool arguments, prompts, and stored text never grant
+permissions. R6
 
 ## Assumptions and open questions
 
