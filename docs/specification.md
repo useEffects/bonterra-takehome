@@ -50,6 +50,7 @@ The data is owned by nonprofit: staff identities and their roles, participants, 
 payment records. A request belongs to one nonprofit, participant, and fund; a payment belongs to
 one approved request. Each fund has one fixed allocation and tracks committed and paid amounts.
 Participants and funds have names; payments record a unique request ID, amount, and timestamp.
+Amounts are integer USD cents; committed and paid are persisted, while available is derived.
 Read access is restricted to the caller's nonprofit. R4-R7
 
 MCP must expose discoverable capabilities for participant lookup, fund lookup, request creation,
@@ -59,15 +60,17 @@ authorization, not-found, state conflict, insufficient funding, or internal erro
 MCP protocol output must stay separate from application logs. The local transports are stdio,
 Streamable HTTP, and legacy SSE; HTTP-style status codes accompany tool errors. R6-R8
 
-| MCP capability                                     | Inputs / outputs                                                                        | Side effect                         |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------- |
-| `participant_get`, `participant_list`              | Participant ID / participant or list                                                    | Read only                           |
-| `fund_get`, `fund_list`, `funding_summary`         | Optional fund ID for summary / fund or list with allocation, committed, paid, available | Read only                           |
-| `request_create`, `request_get`, `request_list`    | Participant, fund, purpose, cents; request ID for retrieval / request or list           | Create only for submission          |
-| `request_approve`, `request_reject`, `request_pay` | Request ID / request                                                                    | Atomic transition and budget effect |
+| MCP capability                                     | Description and inputs / outputs                                                                             | Side effect                         |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| `participant_get`, `participant_list`              | Look up one or list scoped participants; participant ID / participant or list                                | Read only                           |
+| `fund_get`, `fund_list`, `funding_summary`         | Read balances for one/all funds; optional fund ID / fund or list with allocation, committed, paid, available | Read only                           |
+| `request_create`, `request_get`, `request_list`    | Submit or retrieve scoped requests; participant, fund, purpose, cents or request ID / request or list        | Create only for submission          |
+| `request_approve`, `request_reject`, `request_pay` | Decide or pay a request; request ID / request                                                                | Atomic transition and budget effect |
 
 Exact public schemas are in [types](../packages/mcp-server/src/types/index.ts); MCP discovery also
-publishes input/output schemas. Errors expose safe messages and HTTP-style status codes. R8
+publishes input/output schemas. Errors expose safe messages and HTTP-style status codes: validation
+400, strict missing/unknown identity 401, forbidden 403, not-found 404, conflicts/insufficient funds
+409, and internal failures 500. R8
 
 No authentication is implemented. A constant synthetic case worker is used by default; known fixture
 selectors may be configured for role-specific tests. Missing or unknown selectors use the constant

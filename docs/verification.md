@@ -3,6 +3,19 @@
 Status: Core, MCP, transport, scenario, standalone-demo, and stateful critical user journeys are
 implemented.
 
+## Four-section completion audit
+
+| Section                 | Status                              | Evidence                                                                                                                                                                                                          |
+| ----------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Specification        | Complete                            | Requirements, state/budget rules, data model, MCP contracts, permissions, acceptance examples, plan, security, and open questions are documented; initial spec is preserved in Git.                               |
+| 2. Implementation       | Complete with documented deviations | Eleven MCP tools, SQLite persistence, two seeded nonprofits, separate seed/reset, stdio/HTTP/SSE, atomic approvals, and payment records. Constant-user default was requested; strict fixture rejection is opt-in. |
+| 3. Verification         | Complete                            | 40 automated tests, including 10 stateful user journeys; cross-process approval races; standalone demo; requirement mapping and exact commands.                                                                   |
+| 4. AI-assisted approach | Complete                            | Three real examples with prompts, changes, and independent evidence; includes the fake-model correction.                                                                                                          |
+
+The original submission requested a private repository/archive; the user later requested a public
+repository, so [useEffects/bonterra-takehome](https://github.com/useEffects/bonterra-takehome) is
+the published submission. No OAuth, banking, hosting, UI, or hosted LLM was added (outside scope).
+
 ## Acceptance examples
 
 | ID         | Scenario                                                                                                 | Expected result                                                                                                                                                |
@@ -68,7 +81,10 @@ For stdio, run `pnpm --filter @bonterra/mcp-server dev`; for HTTP or SSE use `de
 HTTP serves `/mcp`; legacy SSE serves `/sse` and `/messages`. Set `BONTERRA_TEST_USER` to a
 fixture ID; `BONTERRA_REQUIRE_IDENTITY=true` enables original missing/unknown rejection behavior.
 
-All automated checks passed: 40 tests (13 core, 27 MCP, including 10 stateful journeys). SQLite emits
-Node 22's experimental warning, not a failure. No real OAuth, banking, hosting, UI, or hosted LLM
-was implemented (outside scope). Next priorities: production OAuth, audit history, and richer filters.
-Active time: approximately 2h 20m, estimated from turn/commit timestamps with idle gaps excluded.
+All final checks passed: 40 tests (13 core, 27 MCP, including 10 stateful journeys), plus build,
+lint, typecheck, formatting, seed/reset, demo, and package dry-run. Earlier development failures
+were corrected: bare pnpm auto-switching on NixOS and fake-model tool-call configuration. SQLite
+emits Node 22's experimental warning, not a failure. No checks remain unrun; production OAuth,
+banking, hosting, UI, and hosted LLM are intentionally out of scope. Next priorities: production
+OAuth, audit history, and richer filters. Active time: approximately 2h 40m, estimated from
+turn/commit timestamps with idle gaps excluded.

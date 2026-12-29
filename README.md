@@ -52,6 +52,7 @@ existing database, set `BONTERRA_DB_PATH`; add `--reset` only if you want to cle
 
 ## Documentation
 
+- [Public repository](https://github.com/useEffects/bonterra-takehome)
 - [Agent guide](AGENT.md)
 - [Specification](docs/specification.md)
 - [Implementation plan](docs/implementation-plan.md)
