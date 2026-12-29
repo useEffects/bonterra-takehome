@@ -25,6 +25,8 @@ and remaining domain verification are pending.
   sequential approval. Report the observed result and how the race was exercised. R5
 - At least one automated test must run through MCP, alongside the reproducible client demonstration.
   The demonstration must use separate case-worker, manager, and finance fixture identities. R8-R9
+- Verify stdio, Streamable HTTP, and legacy SSE; check that core errors retain their code and message
+  and receive an HTTP-style status at the MCP boundary. R6-R8
 - Keep a requirement-to-implementation-to-test mapping; record actual checks, failures and unrun
   checks, exact setup/run/test commands, known limitations, and next priorities. R1-R9
 - Include three brief AI workflow examples: requirements/specification, implementation planning or
@@ -33,4 +35,5 @@ and remaining domain verification are pending.
 
 The Nix/monorepo scaffold has passed flake checks on all declared platforms, lint, formatting, and
 typechecking. Request tests now additionally verify state, balances, roles, persistence, and a
-cross-process approval race; MCP tests use a LangChain mock LLM through stdio.
+cross-process approval race; MCP tests use a LangChain mock LLM through stdio and exercise
+Streamable HTTP and legacy SSE.

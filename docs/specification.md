@@ -54,7 +54,8 @@ MCP must expose discoverable capabilities for participant lookup, fund lookup, r
 approval/rejection, simulated payment, request retrieval, and funding summaries. Inputs must be
 validated; outputs must be structured and defined. Errors must be distinguishable as validation,
 authentication, authorization, not-found, state conflict, insufficient funding, or internal errors.
-MCP protocol output must stay separate from application logs. R6-R8
+MCP protocol output must stay separate from application logs. The local transports are stdio,
+Streamable HTTP, and legacy SSE; HTTP-style status codes accompany tool errors. R6-R8
 
 Trusted fixture identities are selected through a launcher or environment configuration and resolved
 server-side to a staff role and nonprofit. Missing or unknown identities are rejected. All roles can

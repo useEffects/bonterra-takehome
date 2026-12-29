@@ -1,13 +1,28 @@
 #!/usr/bin/env node
-import { join } from 'node:path';
 import { RequestService, SqliteRequestRuntime } from '@bonterra/core';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { readConfig } from './infra/config.ts';
+import { startHttp } from './infra/http.ts';
+import { startStdio } from './infra/stdio.ts';
 import { createMcpServer } from './server.ts';
 
-const runtime = new SqliteRequestRuntime(
-  process.env.BONTERRA_DB_PATH ?? join(process.cwd(), '.bonterra', 'data.sqlite'),
-);
-const server = createMcpServer(new RequestService(runtime), process.env.BONTERRA_STAFF_ID);
+const config = readConfig(process.argv.slice(2), process.env);
+const runtime = new SqliteRequestRuntime(config.database);
+const application = new RequestService(runtime);
+const createMcp = () => createMcpServer(application, config.staffId);
 
 process.once('exit', () => runtime.close());
-await server.connect(new StdioServerTransport());
+if (config.transport === 'stdio') await startStdio(createMcp());
+else {
+  const http = await startHttp(createMcp, {
+    host: config.host,
+    port: config.port,
+    legacyOnly: config.transport === 'sse',
+  });
+  console.error(`Bonterra MCP listening at ${http.url}`);
+  process.once('SIGINT', () => {
+    void http.close().then(() => process.exit(0));
+  });
+  process.once('SIGTERM', () => {
+    void http.close().then(() => process.exit(0));
+  });
+}
