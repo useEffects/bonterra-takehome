@@ -17,6 +17,7 @@
     "demo": "turbo run build && pnpm --filter @bonterra/mcp-server demo",
     "test": "turbo run test",
     "test:e2e": "turbo run build && pnpm --filter @bonterra/mcp-server test:e2e",
+    "test:integration": "turbo run build && pnpm --filter @bonterra/mcp-server test:integration",
     "typecheck": "tsc --noEmit && turbo run typecheck"
   },
   "devDependencies": {

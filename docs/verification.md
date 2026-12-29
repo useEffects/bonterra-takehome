@@ -1,6 +1,7 @@
 # Verification and submission evidence
 
-Status: Core, MCP, transport, scenario, and standalone-demo checks are implemented.
+Status: Core, MCP, transport, scenario, standalone-demo, and stateful critical user journeys are
+implemented.
 
 ## Acceptance examples
 
@@ -27,6 +28,8 @@ Status: Core, MCP, transport, scenario, and standalone-demo checks are implement
 - Verify stdio, Streamable HTTP, and legacy SSE; check that core errors retain their code, receive
   an HTTP-style status, and expose only safe mapped or tool-decorated messages. R6-R8
 - Verify constant-user fallback, AsyncLocalStorage isolation, and decorator-based message overrides.
+- Stateful E2E journeys keep the same database and user sessions across handoffs, retries, and
+  reconnects; they assert visible status and funding after each step.
 - Keep a requirement-to-implementation-to-test mapping; record actual checks, failures and unrun
   checks, exact setup/run/test commands, known limitations, and next priorities. R1-R9
 - Include three brief AI workflow examples: requirements/specification, implementation planning or
@@ -43,19 +46,29 @@ Status: Core, MCP, transport, scenario, and standalone-demo checks are implement
 | R6    | [Fixture context](../packages/mcp-server/src/infra/context/identity/index.ts), [global mapper](../packages/mcp-server/src/infra/errors/mapper/index.ts)                                   | Role, nonprofit, strict/default identity, and safe-message tests                                                                                                                                |
 | R7    | [Seed command](../packages/mcp-server/src/infra/bootstrap/seed/index.ts), SQLite migration and payment records                                                                            | [Seed/reset tests](../packages/mcp-server/src/infra/bootstrap/seed/index.test.ts), [migration test](../packages/core/src/application/runtime/persistence/sqlite/index.test.ts)                  |
 | R8    | [Nest bootstrap](../packages/mcp-server/src/infra/bootstrap/server/index.ts), [transports](../packages/mcp-server/src/infra/transports)                                                   | [HTTP/SSE tests](../packages/mcp-server/src/infra/transports/http/index.test.ts), stdio scenarios                                                                                               |
-| R9    | [Standalone demo](../packages/mcp-server/src/infra/bootstrap/demo/index.ts)                                                                                                               | [Demo E2E](../packages/mcp-server/src/infra/bootstrap/demo/index.test.ts), full scenario suite                                                                                                  |
+| R9    | [Standalone demo](../packages/mcp-server/src/infra/bootstrap/demo/index.ts)                                                                                                               | [Demo E2E](../packages/mcp-server/src/infra/bootstrap/demo/index.test.ts), [stateful journeys](../packages/mcp-server/src/infra/bootstrap/journeys/index.test.ts)                               |
+
+## Critical user journeys
+
+- Case worker submits, manager approves, finance pays, and the case worker reconnects.
+- Manager rejects; case worker corrects and resubmits; manager and finance complete the new request.
+- Competing approvals exhaust funding; staff retry safely and recover with the remaining amount.
+- Bridge and Harbor staff stay isolated across handoffs and reconnects.
+- Invalid actions and role mistakes leave state unchanged; strict identity recovers with a fixture.
+- Finance reviews approved work and retries safely; managers review queues and reject/approve.
+- HTTP session IDs stay stable; HTTP-to-SSE and default-user reconnects retain persisted work.
 
 ## Commands and results
 
 Run `nix develop`, then `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm lint`,
-`pnpm typecheck`, `pnpm format:check`, and `pnpm test`. Use `pnpm test:e2e` for the scenario/demo,
-transport, and seed/reset suite; `pnpm seed` or `pnpm reset` for fixtures; and `pnpm demo` for the
-standalone client.
+`pnpm typecheck`, `pnpm format:check`, and `pnpm test`. Use `pnpm test:e2e` for stateful critical
+user journeys; `pnpm test:integration` retains transport, demo, and seed/reset checks. Use
+`pnpm seed` or `pnpm reset` for fixtures, and `pnpm demo` for the standalone client.
 For stdio, run `pnpm --filter @bonterra/mcp-server dev`; for HTTP or SSE use `dev:http` or `dev:sse`.
 HTTP serves `/mcp`; legacy SSE serves `/sse` and `/messages`. Set `BONTERRA_TEST_USER` to a
 fixture ID; `BONTERRA_REQUIRE_IDENTITY=true` enables original missing/unknown rejection behavior.
 
-All automated checks passed: 30 tests (13 core, 17 MCP), plus the standalone demo. SQLite emits
+All automated checks passed: 40 tests (13 core, 27 MCP, including 10 stateful journeys). SQLite emits
 Node 22's experimental warning, not a failure. No real OAuth, banking, hosting, UI, or hosted LLM
 was implemented (outside scope). Next priorities: production OAuth, audit history, and richer filters.
 Active time: approximately 2h 20m, estimated from turn/commit timestamps with idle gaps excluded.
