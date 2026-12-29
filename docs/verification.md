@@ -1,7 +1,6 @@
 # Verification and submission evidence
 
-Status: Request-domain tests and MCP stdio tests are implemented. The standalone client demonstration
-and remaining domain verification are pending.
+Status: Core, MCP, transport, scenario, and standalone-demo checks are implemented.
 
 ## Acceptance examples
 
@@ -14,7 +13,7 @@ and remaining domain verification are pending.
 | R5         | Race competing approvals for $600 and $600 against $1,000.                                               | One approval succeeds; the other reports insufficient funding and remains pending.                                                                             |
 | R6         | A case worker approves, a manager records payment, or finance creates a request.                         | Forbidden; state unchanged.                                                                                                                                    |
 | R6         | A caller attempts to access another nonprofit's participant, fund, or request.                           | Not found; no data disclosure or mutation.                                                                                                                     |
-| R6, R8     | Fixture selector is missing or unknown; inputs are invalid or the amount is nonpositive/fractional-cent. | The constant user is used for missing/unknown selectors; invalid inputs return validation errors without mutation.                                             |
+| R6, R8     | Fixture selector is missing or unknown; inputs are invalid or the amount is nonpositive/fractional-cent. | Default mode uses the constant user; strict mode rejects missing/unknown selectors. Invalid inputs return validation errors without mutation.                  |
 | R7-R9      | Reset fixtures and run a client through discovery, creation, approval, payment, and summary.             | Repeatable results; correct fixture identities are used for each step.                                                                                         |
 
 ## Verification gates and evidence
@@ -34,7 +33,28 @@ and remaining domain verification are pending.
   coding, and debugging/verification. For each, give prompt context, suggestion/change, and
   independent evidence; include real corrections if any occurred. Do not invent an AI mistake.
 
-The Nix/monorepo scaffold has passed flake checks on all declared platforms, lint, formatting, and
-typechecking. Request tests now additionally verify state, balances, roles, persistence, and a
-cross-process approval race; MCP tests use a LangChain mock LLM through stdio and exercise
-Streamable HTTP and legacy SSE.
+## Requirement-to-implementation-to-test mapping
+
+| IDs   | Implementation                                                                                                                                                                            | Verification                                                                                                                                                                                    |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1-R3 | [Request service](../packages/core/src/application/requests/services/request/index.ts), [MCP tools](../packages/mcp-server/src/tools/index.ts)                                            | [Core lifecycle](../packages/core/src/application/requests/services/request/index.test.ts), [MCP scenarios](../packages/mcp-server/src/infra/bootstrap/server/index.test.ts)                    |
+| R4    | [Participant service](../packages/core/src/application/participants/services/participant/index.ts), [funding service](../packages/core/src/application/funding/services/funding/index.ts) | [Participant tests](../packages/core/src/application/participants/services/participant/index.test.ts), [funding tests](../packages/core/src/application/funding/services/funding/index.test.ts) |
+| R5    | [Rules](../packages/core/src/domain/requests/rules/index.ts), [SQLite runtime](../packages/core/src/application/runtime/persistence/sqlite/index.ts)                                      | [Rule tests](../packages/core/src/domain/requests/rules/index.test.ts), cross-process approval race in core and MCP tests                                                                       |
+| R6    | [Fixture context](../packages/mcp-server/src/infra/context/identity/index.ts), [global mapper](../packages/mcp-server/src/infra/errors/mapper/index.ts)                                   | Role, nonprofit, strict/default identity, and safe-message tests                                                                                                                                |
+| R7    | [Seed command](../packages/mcp-server/src/infra/bootstrap/seed/index.ts), SQLite migration and payment records                                                                            | [Seed/reset tests](../packages/mcp-server/src/infra/bootstrap/seed/index.test.ts), [migration test](../packages/core/src/application/runtime/persistence/sqlite/index.test.ts)                  |
+| R8    | [Nest bootstrap](../packages/mcp-server/src/infra/bootstrap/server/index.ts), [transports](../packages/mcp-server/src/infra/transports)                                                   | [HTTP/SSE tests](../packages/mcp-server/src/infra/transports/http/index.test.ts), stdio scenarios                                                                                               |
+| R9    | [Standalone demo](../packages/mcp-server/src/infra/bootstrap/demo/index.ts)                                                                                                               | [Demo E2E](../packages/mcp-server/src/infra/bootstrap/demo/index.test.ts), full scenario suite                                                                                                  |
+
+## Commands and results
+
+Run `nix develop`, then `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm lint`,
+`pnpm typecheck`, `pnpm format:check`, and `pnpm test`. Use `pnpm test:e2e` for the scenario/demo
+suite, `pnpm seed` or `pnpm reset` for fixtures, and `pnpm demo` for the standalone client.
+For stdio, run `pnpm --filter @bonterra/mcp-server dev`; for HTTP or SSE use `dev:http` or `dev:sse`.
+HTTP serves `/mcp`; legacy SSE serves `/sse` and `/messages`. Set `BONTERRA_TEST_USER` to a
+fixture ID; `BONTERRA_REQUIRE_IDENTITY=true` enables original missing/unknown rejection behavior.
+
+All automated checks passed: 30 tests (13 core, 17 MCP), plus the standalone demo. SQLite emits
+Node 22's experimental warning, not a failure. No real OAuth, banking, hosting, UI, or hosted LLM
+was implemented (outside scope). Next priorities: production OAuth, audit history, and richer filters.
+Active time: approximately 2h 20m, estimated from turn/commit timestamps with idle gaps excluded.

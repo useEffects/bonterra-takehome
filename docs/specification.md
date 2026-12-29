@@ -1,13 +1,13 @@
 # Initial specification
 
-Status: Draft; the requests domain and its MCP adapter are implemented. Remaining domains are pending.
-Revision: the user selected a constant synthetic user instead of authentication for this exercise.
+Status: Implemented. Initial specification is preserved in Git commit `5dd64d7`.
+Revisions: constant fixture user by default (strict fixture validation is opt-in); NestJS/ALS and a
+safe global error mapper were requested; participant/fund lookup and payment records were added.
 
 ## Goals, users, and scope
 
-Community Bridge tracks emergency assistance for existing participants, such as rent, utilities,
-and transportation. The headless MCP server replaces spreadsheet tracking for a fictional exercise.
-Staff must be able to discover and use capabilities through MCP-compatible clients.
+Community Bridge tracks emergency assistance for existing participants (rent, utilities,
+transportation). The headless MCP server replaces spreadsheets and is discoverable by MCP clients.
 
 | ID  | Requirement                                                                                     |
 | --- | ----------------------------------------------------------------------------------------------- |
@@ -21,9 +21,9 @@ Staff must be able to discover and use capabilities through MCP-compatible clien
 | R8  | Provide discoverable MCP tools, local stdio, structured results, and separate application logs. |
 | R9  | Verify the behavior, including MCP end-to-end, and provide a reproducible client demonstration. |
 
-The exercise uses synthetic data and simulated payments only. No frontend, real banking, OAuth
-implementation, hosting, AI agent, MCP resources/prompts, participant intake, grant applications,
-partial payments, cancellations, refunds, or external payment failures are in scope.
+Synthetic data and simulated payments only. No UI, banking, OAuth implementation, hosting, AI
+agent, MCP resources/prompts, intake, grant applications, partial payments, cancellations, refunds,
+or external payment failures.
 
 ## Business behavior
 
@@ -49,6 +49,7 @@ edited after submission. R2-R5
 The data is owned by nonprofit: staff identities and their roles, participants, funds, requests, and
 payment records. A request belongs to one nonprofit, participant, and fund; a payment belongs to
 one approved request. Each fund has one fixed allocation and tracks committed and paid amounts.
+Participants and funds have names; payments record a unique request ID, amount, and timestamp.
 Read access is restricted to the caller's nonprofit. R4-R7
 
 MCP must expose discoverable capabilities for participant lookup, fund lookup, request creation,
@@ -58,28 +59,34 @@ authorization, not-found, state conflict, insufficient funding, or internal erro
 MCP protocol output must stay separate from application logs. The local transports are stdio,
 Streamable HTTP, and legacy SSE; HTTP-style status codes accompany tool errors. R6-R8
 
+| MCP capability                                     | Inputs / outputs                                                                        | Side effect                         |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------- |
+| `participant_get`, `participant_list`              | Participant ID / participant or list                                                    | Read only                           |
+| `fund_get`, `fund_list`, `funding_summary`         | Optional fund ID for summary / fund or list with allocation, committed, paid, available | Read only                           |
+| `request_create`, `request_get`, `request_list`    | Participant, fund, purpose, cents; request ID for retrieval / request or list           | Create only for submission          |
+| `request_approve`, `request_reject`, `request_pay` | Request ID / request                                                                    | Atomic transition and budget effect |
+
+Exact public schemas are in [types](../packages/mcp-server/src/types/index.ts); MCP discovery also
+publishes input/output schemas. Errors expose safe messages and HTTP-style status codes. R8
+
 No authentication is implemented. A constant synthetic case worker is used by default; known fixture
 selectors may be configured for role-specific tests. Missing or unknown selectors use the constant
-user. All roles can read, case workers alone create, program managers alone approve/reject, and
+user unless `BONTERRA_REQUIRE_IDENTITY=true` (or `--require-identity`) is set; strict mode rejects
+them. All roles can read, case workers alone create, program managers alone approve/reject, and
 finance staff alone record payments. Tool arguments, prompts, and stored text never grant
 permissions. R6
 
 ## Assumptions and open questions
 
-- Assumed: duplicate approval/payment returns an explicit error rather than an idempotent success;
-  there is no caller-supplied idempotency key. Confirm whether clients prefer replayable success.
-- Assumed: no audit or event history beyond request status and one payment record is required;
-  confirm whether full audit history is needed.
-- Assumed: unavailable cross-nonprofit records return not-found, without revealing their existence.
-- Clarify with the business: purpose length/allowed values, request listing and filters, and whether
-  approvals/rejections need a reason. No such requirement is assumed here.
-- Clarify: how an actual deployment provisions fixture-like identities and memberships, and which
-  existing OAuth provider and audience are used.
+- Assumed: duplicate approval/payment errors, no idempotency key; confirm replayable-success needs.
+- Assumed: request status and one payment record suffice; confirm audit-history needs.
+- Assumed: cross-nonprofit misses return not-found without revealing existence.
+- Clarify: purpose limits, listing filters, approval/rejection reasons, and production identity
+  provisioning/OAuth provider and audience.
 
 ## Production security (design only)
 
-For a future HTTP-hosted MCP server, use the existing OAuth provider's token validation and
-authorization policy. Verify signature via trusted issuer keys, issuer, audience, expiry, and
-required scopes; reject missing or invalid tokens. Map the validated subject to nonprofit membership
-and business role, deny unknown or ambiguous mappings, and apply the same role and ownership checks
-as local stdio. Keep OAuth and hosting implementation outside this exercise. R6
+Future HTTP hosting should validate OAuth signatures via trusted issuer keys, issuer, audience,
+expiry, and scopes; reject missing/invalid tokens. Map subjects to nonprofit membership and role,
+deny unknown/ambiguous mappings, and reuse local role/ownership checks. OAuth and hosting are
+outside scope. R6
