@@ -48,8 +48,9 @@ Status: Core, MCP, transport, scenario, and standalone-demo checks are implement
 ## Commands and results
 
 Run `nix develop`, then `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm lint`,
-`pnpm typecheck`, `pnpm format:check`, and `pnpm test`. Use `pnpm test:e2e` for the scenario/demo
-suite, `pnpm seed` or `pnpm reset` for fixtures, and `pnpm demo` for the standalone client.
+`pnpm typecheck`, `pnpm format:check`, and `pnpm test`. Use `pnpm test:e2e` for the scenario/demo,
+transport, and seed/reset suite; `pnpm seed` or `pnpm reset` for fixtures; and `pnpm demo` for the
+standalone client.
 For stdio, run `pnpm --filter @bonterra/mcp-server dev`; for HTTP or SSE use `dev:http` or `dev:sse`.
 HTTP serves `/mcp`; legacy SSE serves `/sse` and `/messages`. Set `BONTERRA_TEST_USER` to a
 fixture ID; `BONTERRA_REQUIRE_IDENTITY=true` enables original missing/unknown rejection behavior.

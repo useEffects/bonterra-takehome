@@ -24,7 +24,7 @@
     "prepack": "tsc -p tsconfig.types.json",
     "seed": "node dist/infra/bootstrap/seed/index.js",
     "test": "tsx --test \"src/**/*.test.ts\"",
-    "test:e2e": "tsx --test src/infra/bootstrap/server/index.test.ts src/infra/bootstrap/demo/index.test.ts",
+    "test:e2e": "tsx --test src/infra/bootstrap/server/index.test.ts src/infra/bootstrap/demo/index.test.ts src/infra/bootstrap/seed/index.test.ts src/infra/transports/http/index.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
