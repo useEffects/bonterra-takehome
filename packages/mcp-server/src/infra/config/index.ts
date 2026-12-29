@@ -8,6 +8,7 @@ export interface ServerConfig {
   port: number;
   database: string;
   fixtureUserId: string | undefined;
+  requireIdentity: boolean;
 }
 
 export function readConfig(args: string[], env: NodeJS.ProcessEnv): ServerConfig {
@@ -24,6 +25,8 @@ export function readConfig(args: string[], env: NodeJS.ProcessEnv): ServerConfig
     port,
     database: env.BONTERRA_DB_PATH ?? join(process.cwd(), '.bonterra', 'data.sqlite'),
     fixtureUserId: env.BONTERRA_TEST_USER ?? env.BONTERRA_STAFF_ID,
+    requireIdentity:
+      args.includes('--require-identity') || env.BONTERRA_REQUIRE_IDENTITY === 'true',
   };
 }
 

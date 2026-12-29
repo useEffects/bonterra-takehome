@@ -1,4 +1,4 @@
-import type { RequestApplication } from '@bonterra/core';
+import type { CoreApplications } from '@bonterra/core';
 import { Module, type DynamicModule } from '@nestjs/common';
 import { RequestContextService } from '../../context/request/index.ts';
 import { ToolBoundary } from '../../errors/index.ts';
@@ -14,16 +14,17 @@ import { ToolRegistry } from '../../../tools/registry/index.ts';
 @Module({})
 export class AppModule {
   static register(
-    application: RequestApplication,
+    applications: CoreApplications,
     staffId?: string,
     legacyOnly = false,
+    requireIdentity = false,
   ): DynamicModule {
     return {
       module: AppModule,
-      imports: [ToolsModule.register(application)],
+      imports: [ToolsModule.register(applications)],
       controllers: [TransportController],
       providers: [
-        { provide: TEST_USER_TOKEN, useValue: getTestUser(staffId) },
+        { provide: TEST_USER_TOKEN, useValue: { user: getTestUser(staffId, requireIdentity) } },
         { provide: TRANSPORT_OPTIONS, useValue: { legacyOnly } },
         RequestContextService,
         ErrorMapper,

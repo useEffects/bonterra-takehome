@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import type { Server } from 'node:http';
-import type { RequestApplication } from '@bonterra/core';
+import type { CoreApplications } from '@bonterra/core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app/index.ts';
@@ -18,14 +18,18 @@ export interface McpApplication {
 }
 
 export async function createMcpApplication(
-  application: RequestApplication,
+  applications: CoreApplications,
   staffId?: string,
   legacyOnly = false,
+  requireIdentity = false,
 ): Promise<McpApplication> {
-  const app = await NestFactory.create(AppModule.register(application, staffId, legacyOnly), {
-    logger: false,
-    bodyParser: false,
-  });
+  const app = await NestFactory.create(
+    AppModule.register(applications, staffId, legacyOnly, requireIdentity),
+    {
+      logger: false,
+      bodyParser: false,
+    },
+  );
   await app.init();
   const factory = app.get(McpServerFactory);
   return {

@@ -29,6 +29,50 @@ export interface RequestListResult {
   requests: McpRequest[];
 }
 
+export interface McpParticipant {
+  id: string;
+  nonprofitId: string;
+  name: string;
+}
+
+export interface McpFund {
+  id: string;
+  nonprofitId: string;
+  name: string;
+  allocationCents: number;
+  committedCents: number;
+  paidCents: number;
+  availableCents: number;
+}
+
+export interface ParticipantIdInput {
+  participantId: string;
+}
+
+export interface FundIdInput {
+  fundId: string;
+}
+
+export interface FundingSummaryInput {
+  fundId?: string;
+}
+
+export interface ParticipantResult {
+  participant: McpParticipant;
+}
+
+export interface ParticipantListResult {
+  participants: McpParticipant[];
+}
+
+export interface FundResult {
+  fund: McpFund;
+}
+
+export interface FundListResult {
+  funds: McpFund[];
+}
+
 export type McpErrorCode = string;
 
 export interface McpErrorResult {

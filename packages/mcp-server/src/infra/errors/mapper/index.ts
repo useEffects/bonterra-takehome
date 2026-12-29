@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import type { McpErrorResult } from '../../../types/index.ts';
 
 const errors = new Map<string, { statusCode: number; message: string }>([
+  ['AUTHENTICATION_ERROR', { statusCode: 401, message: 'A trusted fixture identity is required.' }],
   ['VALIDATION_ERROR', { statusCode: 400, message: 'Invalid request.' }],
   ['FORBIDDEN', { statusCode: 403, message: 'You cannot perform this action.' }],
   ['NOT_FOUND', { statusCode: 404, message: 'The requested resource was not found.' }],
@@ -19,6 +20,10 @@ const errors = new Map<string, { statusCode: number; message: string }>([
 
 @Injectable()
 export class ErrorMapper {
+  authentication(): CallToolResult {
+    return result('AUTHENTICATION_ERROR', 401, 'A trusted fixture identity is required.');
+  }
+
   toToolResult(error: unknown, overrides: Map<string, string> = new Map()): CallToolResult {
     if (!(error instanceof CoreError)) {
       console.error('MCP tool failed:', error);

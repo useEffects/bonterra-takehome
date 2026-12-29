@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { RequestService, SqliteRequestRuntime } from '@bonterra/core';
+import { createApplications, SqliteRuntime } from '@bonterra/core';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -14,10 +14,9 @@ import { createMcpApplication } from '../../bootstrap/server/index.ts';
 
 test('HTTP and legacy SSE share the same domain tools and bubble core errors', async (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'bonterra-http-'));
-  const runtime = new SqliteRequestRuntime(join(directory, 'data.sqlite'));
+  const runtime = new SqliteRuntime(join(directory, 'data.sqlite'));
   runtime.seed();
-  const application = new RequestService(runtime);
-  const app = await createMcpApplication(application, 'bridge-caseworker');
+  const app = await createMcpApplication(createApplications(runtime), 'bridge-caseworker');
   const http = await app.listen('127.0.0.1', 0);
   const modern = new Client({ name: 'http-test', version: '0.0.0' });
   const legacy = new Client({ name: 'sse-test', version: '0.0.0' });
@@ -76,10 +75,9 @@ test('HTTP and legacy SSE share the same domain tools and bubble core errors', a
 });
 
 test('legacy-only mode still exposes SSE and rejects modern HTTP', async (t) => {
-  const runtime = new SqliteRequestRuntime(':memory:');
+  const runtime = new SqliteRuntime(':memory:');
   runtime.seed();
-  const application = new RequestService(runtime);
-  const app = await createMcpApplication(application, 'bridge-caseworker', true);
+  const app = await createMcpApplication(createApplications(runtime), 'bridge-caseworker', true);
   const http = await app.listen('127.0.0.1', 0);
   const client = new Client({ name: 'legacy-test', version: '0.0.0' });
   t.after(async () => {
@@ -89,14 +87,14 @@ test('legacy-only mode still exposes SSE and rejects modern HTTP', async (t) => 
   });
   assert.equal((await fetch(new URL('/mcp', http.url))).status, 404);
   await client.connect(new SSEClientTransport(new URL('/sse', http.url)));
-  assert.equal((await client.listTools()).tools.length, 6);
+  assert.equal((await client.listTools()).tools.length, 11);
 });
 
 test('CLI transport flags expose HTTP and SSE endpoints', async (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'bonterra-cli-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const path = join(directory, 'data.sqlite');
-  const runtime = new SqliteRequestRuntime(path);
+  const runtime = new SqliteRuntime(path);
   runtime.seed();
   runtime.close();
   for (const mode of ['http', 'sse'] as const) {
@@ -135,7 +133,7 @@ test('CLI transport flags expose HTTP and SSE endpoints', async (t) => {
         ? new StreamableHTTPClientTransport(new URL('/mcp', url))
         : new SSEClientTransport(new URL('/sse', url)),
     );
-    assert.equal((await client.listTools()).tools.length, 6);
+    assert.equal((await client.listTools()).tools.length, 11);
     await client.close();
     await stop(child);
   }

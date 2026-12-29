@@ -15,5 +15,7 @@ test('transport configuration defaults to stdio and supports HTTP and legacy SSE
     readConfig([], { BONTERRA_STAFF_ID: 'bridge-finance' }).fixtureUserId,
     'bridge-finance',
   );
+  assert.equal(readConfig(['--require-identity'], {}).requireIdentity, true);
+  assert.equal(readConfig([], { BONTERRA_REQUIRE_IDENTITY: 'true' }).requireIdentity, true);
   assert.throws(() => readConfig(['--transport', 'invalid'], {}), /stdio, http, or sse/);
 });

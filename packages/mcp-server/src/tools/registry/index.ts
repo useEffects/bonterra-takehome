@@ -5,7 +5,7 @@ import { ModuleRef } from '@nestjs/core';
 import { RequestContextService } from '../../infra/context/request/index.ts';
 import { contextParameters, errorMessages, toolMetadata } from '../../infra/decorators/index.ts';
 import { ToolBoundary } from '../../infra/errors/index.ts';
-import { REQUEST_TOOLS } from '../index.ts';
+import { MCP_TOOLS } from '../index.ts';
 
 @Injectable()
 export class ToolRegistry {
@@ -16,7 +16,7 @@ export class ToolRegistry {
   ) {}
 
   register(server: McpServer, fallbackSessionId: string): void {
-    for (const controller of REQUEST_TOOLS) {
+    for (const controller of MCP_TOOLS) {
       const instance = this.modules.get(controller, { strict: false });
       if (!instance) throw new Error(`MCP tool controller is not registered: ${controller.name}`);
       const prototype = Object.getPrototypeOf(instance);

@@ -12,7 +12,11 @@
     "lint": "eslint . && turbo run lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "seed": "turbo run build && pnpm --filter @bonterra/mcp-server seed",
+    "reset": "turbo run build && pnpm --filter @bonterra/mcp-server seed --reset",
+    "demo": "turbo run build && pnpm --filter @bonterra/mcp-server demo",
     "test": "turbo run test",
+    "test:e2e": "turbo run build && pnpm --filter @bonterra/mcp-server test:e2e",
     "typecheck": "tsc --noEmit && turbo run typecheck"
   },
   "devDependencies": {

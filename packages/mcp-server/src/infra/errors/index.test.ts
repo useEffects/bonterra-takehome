@@ -28,7 +28,9 @@ test('unexpected errors never expose their message', (t) => {
 });
 
 test('tool decorators can override safe error messages without exposing core text', async () => {
-  const boundary = new ToolBoundary(new RequestContextService(), new ErrorMapper(), TEST_USER);
+  const boundary = new ToolBoundary(new RequestContextService(), new ErrorMapper(), {
+    user: TEST_USER,
+  });
   const result = await boundary.run(
     'request_get',
     { requestId: 1, sessionId: 'session' },
@@ -45,7 +47,7 @@ test('tool decorators can override safe error messages without exposing core tex
 
 test('the boundary installs the constant user and session in AsyncLocalStorage', async () => {
   const context = new RequestContextService();
-  const boundary = new ToolBoundary(context, new ErrorMapper(), TEST_USER);
+  const boundary = new ToolBoundary(context, new ErrorMapper(), { user: TEST_USER });
   const result = await boundary.run(
     'request_get',
     { requestId: 1 },

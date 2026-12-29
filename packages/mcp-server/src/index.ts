@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 import 'reflect-metadata';
-import { RequestService, SqliteRequestRuntime } from '@bonterra/core';
+import { createApplications, SqliteRuntime } from '@bonterra/core';
 import { readConfig } from './infra/config/index.ts';
 import { startStdio } from './infra/transports/stdio/index.ts';
 import { createMcpApplication } from './infra/bootstrap/server/index.ts';
 
 const config = readConfig(process.argv.slice(2), process.env);
-const runtime = new SqliteRequestRuntime(config.database);
+const runtime = new SqliteRuntime(config.database);
 const app = await createMcpApplication(
-  new RequestService(runtime),
+  createApplications(runtime),
   config.fixtureUserId,
   config.transport === 'sse',
+  config.requireIdentity,
 );
 
 process.once('exit', () => runtime.close());
