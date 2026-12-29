@@ -185,10 +185,17 @@ async function mockCall(client: Client, name: string, args: Record<string, unkno
 
 function assertError(result: Awaited<ReturnType<Client['callTool']>>, code: string): void {
   assert.equal(result.isError, true);
-  assert.deepEqual(
-    z
-      .object({ error: z.object({ code: z.literal(code), message: z.string() }) })
-      .parse(result.structuredContent).error.code,
-    code,
-  );
+  const error = z
+    .object({
+      error: z.object({ statusCode: z.number().int(), code: z.literal(code), message: z.string() }),
+    })
+    .parse(result.structuredContent).error;
+  const statuses = new Map([
+    ['AUTHENTICATION_ERROR', 401],
+    ['VALIDATION_ERROR', 400],
+    ['FORBIDDEN', 403],
+    ['NOT_FOUND', 404],
+    ['REQUEST_CONFLICT', 409],
+  ]);
+  assert.equal(error.statusCode, statuses.get(code));
 }

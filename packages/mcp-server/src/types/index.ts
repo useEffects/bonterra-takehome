@@ -29,17 +29,11 @@ export interface RequestListResult {
   requests: McpRequest[];
 }
 
-export type McpErrorCode =
-  | 'VALIDATION_ERROR'
-  | 'AUTHENTICATION_ERROR'
-  | 'FORBIDDEN'
-  | 'NOT_FOUND'
-  | 'REQUEST_CONFLICT'
-  | 'INSUFFICIENT_FUNDING'
-  | 'INTERNAL_ERROR';
+export type McpErrorCode = string;
 
 export interface McpErrorResult {
   error: {
+    statusCode: number;
     code: McpErrorCode;
     message: string;
   };
